@@ -1,0 +1,43 @@
+<main class="order-history-page">
+  <div class="order-page-actions">
+    <a routerLink="/" fragment="shop">← Continue shopping</a>
+    <button type="button" (click)="signOut()">Sign out</button>
+  </div>
+  <div class="order-history-heading">
+    <div><p class="eyebrow">YOUR GOOD THINGS</p><h1>Order <em>history.</em></h1><p>Check the latest status and details for your purchases.</p></div>
+    <button class="refresh-orders" type="button" (click)="refreshOrders()" [disabled]="isLoading">{{ isLoading ? 'Refreshing…' : 'Refresh status' }} ↻</button>
+  </div>
+
+  @if (errorMessage) { <div class="order-error" role="alert">{{ errorMessage }}</div> }
+  @if (isLoading) {
+    <div class="orders-loading">Loading your orders…</div>
+  } @else if (orders.length) {
+    <section class="order-history-list" aria-label="Your orders">
+      @for (order of orders; track order.id) {
+        <article class="history-order-card">
+          <div class="history-order-header">
+            <div><span class="order-label">Order #{{ order.id }}</span><p>{{ order.createdAt | date:'mediumDate' }}</p></div>
+            <div class="history-order-statuses">
+              <span class="history-order-status" [class.paid]="order.status === 'Paid'">Payment: {{ order.status }}</span>
+              <span class="history-fulfillment-status">Fulfillment: {{ order.fulfillmentStatus }}</span>
+            </div>
+          </div>
+          <div class="history-order-items">
+            @for (item of order.items; track item.productId) {
+              <div class="history-order-line">
+                <span>{{ item.quantity }} × {{ item.productName }}<small>{{ item.fulfillmentStatus }}</small></span>
+                <strong>{{ item.unitPrice * item.quantity | currency:'INR':'symbol':'1.0-0' }}</strong>
+              </div>
+            }
+          </div>
+          <div class="history-order-total"><span>Order total</span><strong>{{ order.total | currency:'INR':'symbol':'1.0-0' }}</strong></div>
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="orders-empty">
+      <span>✳</span><h2>No orders yet.</h2><p>Your next everyday favourite is waiting to be found.</p>
+      <a routerLink="/" fragment="shop">Browse the collection</a>
+    </section>
+  }
+</main>

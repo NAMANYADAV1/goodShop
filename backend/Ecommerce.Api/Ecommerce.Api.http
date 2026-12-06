@@ -1,0 +1,163 @@
+@Ecommerce.Api_HostAddress = http://localhost:5054
+@customerToken = YOUR_CUSTOMER_JWT
+@sellerToken = YOUR_SELLER_JWT
+@adminToken = YOUR_ADMIN_JWT
+@productId = 1
+@orderId = 1
+@orderItemId = 1
+
+### Register as a customer (change the email for each new account)
+POST {{Ecommerce.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Store Customer",
+  "email": "customer@example.com",
+  "password": "replace-with-a-strong-password",
+  "role": "customer"
+}
+
+### Register as a seller (change the email for each new account)
+POST {{Ecommerce.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Store Seller",
+  "email": "seller@example.com",
+  "password": "replace-with-a-strong-password",
+  "role": "seller"
+}
+
+### Admin cannot self-register; this should return 400
+POST {{Ecommerce.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Not an Admin",
+  "email": "not-admin@example.com",
+  "password": "replace-with-a-strong-password",
+  "role": "admin"
+}
+
+### Sign in
+POST {{Ecommerce.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "replace-with-a-strong-password"
+}
+
+### Ask the OpenRouter store assistant (API key configured in backend .env)
+POST {{Ecommerce.Api_HostAddress}}/api/assistant/ask
+Content-Type: application/json
+
+{
+  "question": "Do you have a bag under 2000?",
+  "history": [
+    { "role": "user", "content": "I am looking for an everyday carry bag." },
+    { "role": "assistant", "content": "I can check the current store catalog." }
+  ]
+}
+
+### List products owned by this seller
+GET {{Ecommerce.Api_HostAddress}}/api/seller/products
+Authorization: Bearer {{sellerToken}}
+
+### Publish a seller-owned product
+POST {{Ecommerce.Api_HostAddress}}/api/seller/products
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{
+  "name": "Woven Basket",
+  "description": "A sturdy handwoven basket for everyday storage.",
+  "category": "Home",
+  "price": 1200,
+  "stock": 8,
+  "imageUrl": "https://example.com/woven-basket.jpg"
+}
+
+### Edit an owned product
+PUT {{Ecommerce.Api_HostAddress}}/api/seller/products/{{productId}}
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{
+  "name": "Woven Basket",
+  "description": "A sturdy handwoven basket for everyday storage.",
+  "category": "Home",
+  "price": 1250,
+  "stock": 10,
+  "imageUrl": "https://example.com/woven-basket.jpg"
+}
+
+### Remove an owned product from the storefront (preserves order history)
+DELETE {{Ecommerce.Api_HostAddress}}/api/seller/products/{{productId}}
+Authorization: Bearer {{sellerToken}}
+
+### List paid orders containing the seller's products
+GET {{Ecommerce.Api_HostAddress}}/api/seller/orders
+Authorization: Bearer {{sellerToken}}
+
+### Advance one owned order item from Order received to Confirmed
+PATCH {{Ecommerce.Api_HostAddress}}/api/seller/orders/{{orderId}}/items/{{orderItemId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### Advance an order item from Confirmed to Packed
+PATCH {{Ecommerce.Api_HostAddress}}/api/seller/orders/{{orderId}}/items/{{orderItemId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{
+  "status": "Packed"
+}
+
+### Advance an order item from Packed to Out for delivery
+PATCH {{Ecommerce.Api_HostAddress}}/api/seller/orders/{{orderId}}/items/{{orderItemId}}/status
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{
+  "status": "Out for delivery"
+}
+
+### Seller overview (seller token required)
+GET {{Ecommerce.Api_HostAddress}}/api/seller/overview
+Authorization: Bearer {{sellerToken}}
+
+### List seller accounts (admin token required)
+GET {{Ecommerce.Api_HostAddress}}/api/admin/sellers
+Authorization: Bearer {{adminToken}}
+
+### Add a seller account
+POST {{Ecommerce.Api_HostAddress}}/api/admin/sellers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "New Seller",
+  "email": "new-seller@example.com",
+  "password": "replace-with-a-strong-password"
+}
+
+### Deactivate a seller (preserves order history)
+DELETE {{Ecommerce.Api_HostAddress}}/api/admin/sellers/2
+Authorization: Bearer {{adminToken}}
+
+### Admin overview (admin token required)
+GET {{Ecommerce.Api_HostAddress}}/api/admin/overview
+Authorization: Bearer {{adminToken}}
+
+### List all products for administration
+GET {{Ecommerce.Api_HostAddress}}/api/admin/products
+Authorization: Bearer {{adminToken}}
+
+### Remove a product from the storefront (preserves order history)
+DELETE {{Ecommerce.Api_HostAddress}}/api/admin/products/{{productId}}
+Authorization: Bearer {{adminToken}}

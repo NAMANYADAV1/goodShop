@@ -1,0 +1,300 @@
+<header class="site-header">
+  <a class="wordmark" href="/" aria-label="goodShop home"><span class="mark">g</span> goodShop<span class="wordmark-dot">.</span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="/#shop">Shop all</a>
+    <a href="/#story">Our approach</a>
+  </nav>
+  <div class="header-actions">
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      <input [(ngModel)]="searchTerm" aria-label="Search products" placeholder="Search the shop">
+    </label>
+    @if (user) {
+      <span class="account-summary">
+        <span class="account-icon">{{ user.name.charAt(0).toUpperCase() }}</span><span class="account-name">{{ user.name.split(' ')[0] }}</span><span class="role-chip">{{ user.role }}</span>
+      </span>
+      @if (user.role === 'seller') { <button class="text-button seller-tools-button" (click)="openSellerStudio()"><span class="seller-tool-full">Seller studio</span><span class="seller-tool-compact">Studio</span></button> }
+      @if (user.role === 'admin') {
+        <button class="text-button seller-tools-button" (click)="openAdminProducts()"><span class="seller-tool-full">Manage products</span><span class="seller-tool-compact">Products</span></button>
+        <button class="text-button seller-tools-button" (click)="openAdminSellers()"><span class="seller-tool-full">Manage sellers</span><span class="seller-tool-compact">Sellers</span></button>
+      }
+      <button class="text-button signout-button" (click)="signOut()">Sign out</button>
+    } @else {
+      <button class="text-button account-button" routerLink="/sign-in">Sign in</button>
+    }
+    <button class="text-button orders-button" (click)="showOrders()">Orders</button>
+    <button class="bag-button" (click)="cartOpen = true" aria-label="Open shopping bag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+      <span>Bag</span><span class="bag-count">{{ cartCount }}</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE MORE INTENTIONAL</p>
+      <h1>Good things.<br><em>Good living.</em></h1>
+      <p class="hero-description">Everyday objects, thoughtfully chosen. Pieces that feel good to use, and even better to keep.</p>
+      <a class="button button-dark hero-cta" href="#shop">Find your everyday <span>↗</span></a>
+      <div class="hero-note"><span class="note-stars">✳</span> Made to be used. Chosen to be kept.</div>
+    </div>
+    <div class="hero-image" role="img" aria-label="A softly lit, thoughtfully styled living space">
+      <div class="image-label"><span>THE EVERYDAY EDIT</span><span>NO. 01 — OBJECTS WITH INTENTION</span></div>
+      <div class="image-badge"><span>good<br>by nature</span><b>✳</b></div>
+    </div>
+    <div class="hero-index"><span>01</span><span class="index-rule"></span><span>04</span></div>
+  </section>
+
+  <section class="promise-strip" id="story">
+    <div><span class="promise-icon">✳</span><span>Considered, not complicated</span></div>
+    <div><span class="promise-icon">↗</span><span>Made for everyday rituals</span></div>
+    <div><span class="promise-icon">♡</span><span>Good things, kept longer</span></div>
+  </section>
+
+  <section class="shop-section" id="shop">
+    <div class="section-heading">
+      <div><p class="eyebrow">THE GOODSHOP COLLECTION</p><h2>Everyday, <em>elevated.</em></h2></div>
+      <p class="section-aside">A small collection of useful things<br>that bring a little joy to the ordinary.</p>
+    </div>
+    <div class="shop-toolbar">
+      <div class="category-list" aria-label="Filter products by category">
+        @for (category of categories; track category) {
+          <button class="category-chip" [class.active]="activeCategory === category" (click)="activeCategory = category">{{ category }}</button>
+        }
+      </div>
+      <span class="product-count">{{ visibleProducts.length }} pieces</span>
+    </div>
+
+    @if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+    @if (message) { <div class="notice notice-success" role="status">{{ message }}</div> }
+    @if (isLoading) {
+      <div class="loading-state"><span class="loader"></span> Finding the good things…</div>
+    } @else if (visibleProducts.length) {
+      <div class="product-grid">
+        @for (product of visibleProducts; track product.id; let i = $index) {
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img [src]="product.imageUrl" [alt]="product.name" [loading]="i > 3 ? 'lazy' : 'eager'">
+              <span class="product-category">{{ product.category }}</span>
+              <button class="quick-add" (click)="addToCart(product)" [disabled]="product.stock < 1" [attr.aria-label]="'Add ' + product.name + ' to bag'">
+                <span>+</span><span>Add to bag</span>
+              </button>
+            </div>
+            <div class="product-info">
+              <div><h3>{{ product.name }}</h3><p>{{ product.description }}</p></div>
+              <span class="product-price">{{ product.price | currency:'INR':'symbol':'1.0-0' }}</span>
+            </div>
+            @if (product.stock < 6) { <span class="stock-note">Only {{ product.stock }} left</span> }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state"><span>⌕</span><h3>Nothing found just yet.</h3><p>Try a different search or category.</p></div>
+    }
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a class="wordmark footer-mark" href="/"><span class="mark">g</span> goodShop<span class="wordmark-dot">.</span></a>
+  <p>Thoughtful things for the everyday.</p><span>© 2026 goodShop. Made for living.</span>
+</footer>
+
+<section class="assistant-widget">
+  @if (assistantOpen) {
+    <div class="assistant-window" role="dialog" aria-modal="false" aria-labelledby="assistant-title">
+      <header class="assistant-header">
+        <div><span class="assistant-mark">✳</span><div><h2 id="assistant-title">goodShop AI guide</h2><p>AI answers grounded in store data</p></div></div>
+        <button class="close-button" (click)="assistantOpen = false" aria-label="Close assistant">×</button>
+      </header>
+      <div class="assistant-messages" aria-live="polite">
+        @for (chatMessage of assistantMessages; track $index) {
+          <p class="assistant-message" [class.from-you]="chatMessage.sender === 'you'">{{ chatMessage.text }}</p>
+        }
+        @if (assistantBusy) { <p class="assistant-message assistant-thinking">{{ assistantTyping ? 'Writing answer…' : 'Checking the catalog…' }}</p> }
+      </div>
+      <form class="assistant-form" (ngSubmit)="sendAssistantMessage()">
+        <input name="assistantQuestion" [(ngModel)]="assistantDraft" maxlength="500" placeholder="Ask about products or your order" aria-label="Ask the store assistant">
+        <button type="submit" [disabled]="assistantBusy || !assistantDraft.trim()" aria-label="Send message">↗</button>
+      </form>
+      <p class="assistant-footnote">OpenRouter generates answers from store records. For order questions, only your own order details are sent.</p>
+    </div>
+  }
+  <button class="assistant-launch" (click)="assistantOpen = !assistantOpen" [attr.aria-expanded]="assistantOpen" aria-label="Open store assistant">
+    <span>{{ assistantOpen ? '×' : '✳' }}</span>{{ assistantOpen ? 'Close' : 'Ask goodShop' }}
+  </button>
+</section>
+
+@if (cartOpen) {
+  <div class="scrim" (click)="cartOpen = false"></div>
+  <aside class="side-panel cart-panel" aria-label="Your shopping bag">
+    <div class="panel-heading"><div><p class="eyebrow">THE GOOD STUFF</p><h2>Your bag <span>({{ cartCount }})</span></h2></div><button class="close-button" (click)="cartOpen = false" aria-label="Close bag">×</button></div>
+    @if (cart.length) {
+      <div class="cart-items">
+        @for (item of cart; track item.product.id) {
+          <article class="cart-item">
+            <img [src]="item.product.imageUrl" [alt]="item.product.name">
+            <div class="cart-item-copy"><h3>{{ item.product.name }}</h3><span>{{ item.product.price | currency:'INR':'symbol':'1.0-0' }}</span><div class="quantity-control"><button (click)="changeQuantity(item.product.id, -1)" aria-label="Remove one">−</button><span>{{ item.quantity }}</span><button (click)="changeQuantity(item.product.id, 1)" aria-label="Add one">+</button></div></div>
+            <strong>{{ item.product.price * item.quantity | currency:'INR':'symbol':'1.0-0' }}</strong>
+          </article>
+        }
+      </div>
+      <div class="checkout-area">
+        <label class="address-label" for="shipping-address">Shipping address</label>
+        <textarea id="shipping-address" [(ngModel)]="shippingAddress" rows="3" placeholder="Street, city, state, postal code" required></textarea>
+        <div class="subtotal-row"><span>Subtotal</span><strong>{{ cartTotal | currency:'INR':'symbol':'1.0-0' }}</strong></div>
+        <p class="tax-note">Taxes included. Shipping details confirmed at checkout.</p>
+        <button class="button button-dark checkout-button" (click)="checkout()" [disabled]="isCheckingOut">
+          {{ isCheckingOut ? 'Opening secure checkout…' : 'Checkout securely' }} <span>↗</span>
+        </button>
+        <div class="secure-note"><span>⌑</span> Secure test-mode checkout powered by Razorpay</div>
+      </div>
+    } @else {
+      <div class="empty-bag"><div class="empty-bag-icon">♡</div><h3>A little room for good things.</h3><p>Your bag is taking a breather. Find something lovely to bring home.</p><button class="button button-dark" (click)="cartOpen = false">Explore the collection</button></div>
+    }
+  </aside>
+}
+
+@if (sellerOpen) {
+  <div class="scrim" (click)="sellerOpen = false"></div>
+  <aside class="side-panel seller-panel" aria-label="Seller studio">
+    <div class="panel-heading"><div><p class="eyebrow">YOUR STORE</p><h2>Seller studio</h2></div><button class="close-button" (click)="sellerOpen = false" aria-label="Close seller studio">×</button></div>
+    <p class="seller-panel-intro">Manage your listings and move your own order items through fulfillment.</p>
+    @if (sellerError) { <div class="notice notice-error" role="alert">{{ sellerError }}</div> }
+    <form class="seller-product-form" (ngSubmit)="submitSellerProduct()">
+      <h3 class="seller-form-title">{{ editingProductId === null ? 'Add a product' : 'Edit product' }}</h3>
+      <label>Product name<input name="productName" [(ngModel)]="sellerProduct.name" required minlength="2" maxlength="120"></label>
+      <label>Description<textarea name="productDescription" [(ngModel)]="sellerProduct.description" required minlength="2" maxlength="1000" rows="3"></textarea></label>
+      <div class="seller-form-row">
+        <label>Category<input name="productCategory" [(ngModel)]="sellerProduct.category" required maxlength="64"></label>
+        <label>Price (INR)<input name="productPrice" type="number" [(ngModel)]="sellerProduct.price" required min="0.01" max="999999.99" step="0.01"></label>
+      </div>
+      <label>Stock<input name="productStock" type="number" [(ngModel)]="sellerProduct.stock" required min="0" max="100000" step="1"></label>
+      <label>Image URL (HTTPS)<input name="productImage" type="url" [(ngModel)]="sellerProduct.imageUrl" required placeholder="https://..."></label>
+      <button class="button button-dark seller-submit" type="submit" [disabled]="isAddingProduct">{{ isAddingProduct ? 'Saving…' : (editingProductId === null ? 'Publish product' : 'Save changes') }} <span>↗</span></button>
+      @if (editingProductId !== null) {
+        <button class="seller-cancel-edit" type="button" (click)="cancelProductEdit()" [disabled]="isAddingProduct">Cancel editing</button>
+      }
+    </form>
+    <div class="seller-list-heading"><h3>Your listings</h3><span>{{ sellerProducts.length }}</span></div>
+    @if (isLoadingSellerProducts) {
+      <p class="seller-empty">Loading your listings…</p>
+    } @else if (sellerProducts.length) {
+      <div class="seller-list">
+        @for (product of sellerProducts; track product.id) {
+          <article class="seller-list-item">
+            <img [src]="product.imageUrl" [alt]="product.name">
+            <div class="seller-product-copy"><strong>{{ product.name }}</strong><span>{{ product.category }} · {{ product.stock }} in stock</span><span class="seller-status" [class.inactive]="!product.isActive">{{ product.isActive ? 'Published' : 'Removed' }}</span></div>
+            <b>{{ product.price | currency:'INR':'symbol':'1.0-0' }}</b>
+            @if (product.isActive) {
+              <div class="seller-product-actions">
+                <button type="button" (click)="editProduct(product)">Edit</button>
+                <button type="button" class="seller-remove" [disabled]="removingProductIds.has(product.id)" (click)="removeProduct(product)">{{ removingProductIds.has(product.id) ? 'Removing…' : 'Remove' }}</button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="seller-empty">You have not listed any products yet.</p>
+    }
+    <div class="seller-list-heading"><h3>Orders to fulfill</h3><span>{{ sellerOrders.length }}</span></div>
+    @if (isLoadingSellerOrders) {
+      <p class="seller-empty">Loading your orders…</p>
+    } @else if (sellerOrders.length) {
+      <div class="seller-order-list">
+        @for (order of sellerOrders; track order.id) {
+          <article class="seller-order-card">
+            <div class="seller-order-heading"><strong>Order #{{ order.id }}</strong><span> · {{ order.createdAt | date:'mediumDate' }}</span></div>
+            <p class="seller-order-address">{{ order.shippingAddress }}</p>
+            @for (item of order.items; track item.id) {
+              <div class="seller-order-item">
+                <div><strong>{{ item.quantity }} × {{ item.productName }}</strong><span> · {{ item.fulfillmentStatus }}</span></div>
+                @if (nextFulfillmentStatus(item.fulfillmentStatus); as nextStatus) {
+                  <button type="button" [disabled]="updatingOrderItemId !== null" (click)="advanceOrderItem(order, item)">
+                    {{ updatingOrderItemId === item.id ? 'Saving…' : 'Mark ' + nextStatus }}
+                  </button>
+                } @else {
+                  <span class="seller-delivery-complete">{{ item.fulfillmentStatus }}</span>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="seller-empty">Paid orders containing your products will appear here.</p>
+    }
+  </aside>
+}
+
+@if (adminSellersOpen) {
+  <div class="scrim" (click)="adminSellersOpen = false"></div>
+  <aside class="side-panel seller-panel admin-sellers-panel" aria-label="Manage sellers">
+    <div class="panel-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Manage sellers</h2></div><button class="close-button" (click)="adminSellersOpen = false" aria-label="Close seller management">×</button></div>
+    <p class="seller-panel-intro">Create seller accounts or deactivate access. Deactivation preserves their order history.</p>
+    @if (adminError) { <div class="notice notice-error" role="alert">{{ adminError }}</div> }
+    <form class="seller-product-form" (ngSubmit)="submitNewSeller()">
+      <label>Seller name<input name="newSellerName" [(ngModel)]="newSeller.name" required minlength="2" maxlength="80"></label>
+      <label>Email address<input name="newSellerEmail" type="email" [(ngModel)]="newSeller.email" required maxlength="254"></label>
+      <label>Temporary password<input name="newSellerPassword" type="password" [(ngModel)]="newSeller.password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+      <button class="button button-dark seller-submit" type="submit" [disabled]="isAddingSeller">{{ isAddingSeller ? 'Adding…' : 'Add seller' }} <span>↗</span></button>
+    </form>
+    <div class="seller-list-heading"><h3>Seller accounts</h3><span>{{ adminSellers.length }}</span></div>
+    @if (isLoadingAdminSellers) {
+      <p class="seller-empty">Loading seller accounts…</p>
+    } @else if (adminSellers.length) {
+      <div class="seller-list">
+        @for (seller of adminSellers; track seller.id) {
+          <article class="admin-seller-item">
+            <div><strong>{{ seller.name }}</strong><span>{{ seller.email }}</span><span class="seller-status" [class.inactive]="!seller.isActive">{{ seller.isActive ? 'Active' : 'Deactivated' }}</span></div>
+            @if (seller.isActive) {
+              <button type="button" class="seller-remove" [disabled]="updatingAdminSellerId !== null" (click)="deactivateSeller(seller)">
+                {{ updatingAdminSellerId === seller.id ? 'Saving…' : 'Deactivate' }}
+              </button>
+            } @else {
+              <button type="button" class="seller-reactivate" [disabled]="updatingAdminSellerId !== null" (click)="reactivateSeller(seller)">
+                {{ updatingAdminSellerId === seller.id ? 'Saving…' : 'Reactivate' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="seller-empty">No seller accounts yet.</p>
+    }
+  </aside>
+}
+
+@if (adminProductsOpen) {
+  <div class="scrim" (click)="adminProductsOpen = false"></div>
+  <aside class="side-panel seller-panel admin-products-panel" aria-label="Manage products">
+    <div class="panel-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Manage products</h2></div><button class="close-button" (click)="adminProductsOpen = false" aria-label="Close product management">×</button></div>
+    <p class="seller-panel-intro">Remove any product from the storefront. Existing order history is preserved.</p>
+    @if (adminError) { <div class="notice notice-error" role="alert">{{ adminError }}</div> }
+    <div class="seller-list-heading"><h3>Catalog products</h3><span>{{ adminProducts.length }}</span></div>
+    @if (isLoadingAdminProducts) {
+      <p class="seller-empty">Loading catalog products…</p>
+    } @else if (adminProducts.length) {
+      <div class="seller-list">
+        @for (product of adminProducts; track product.id) {
+          <article class="seller-list-item admin-product-item">
+            <img [src]="product.imageUrl" [alt]="product.name">
+            <div>
+              <strong>{{ product.name }}</strong>
+              <span>{{ product.category }} · {{ product.stock }} in stock</span>
+              <span class="seller-status" [class.inactive]="!product.isActive">{{ product.isActive ? 'Published' : 'Removed' }}</span>
+            </div>
+            @if (product.isActive) {
+              <button type="button" class="seller-remove" [disabled]="removingAdminProductIds.has(product.id)" (click)="removeAdminProduct(product)">
+                {{ removingAdminProductIds.has(product.id) ? 'Removing…' : 'Remove' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="seller-empty">There are no products in the catalog.</p>
+    }
+  </aside>
+}

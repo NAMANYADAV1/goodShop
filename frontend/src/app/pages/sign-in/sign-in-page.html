@@ -1,0 +1,22 @@
+<main class="auth-page">
+  <a class="auth-brand" routerLink="/" aria-label="goodShop home"><span class="auth-brand-mark">g</span>goodShop<span>.</span></a>
+  <section class="auth-card" aria-labelledby="sign-in-title">
+    <span class="auth-flower">✳</span>
+    <p class="auth-eyebrow">WELCOME BACK</p>
+    <h1 id="sign-in-title">Good to see you.</h1>
+    <p class="auth-intro">Sign in to pick up where you left off.</p>
+    @if (errorMessage) { <div class="auth-error" role="alert">{{ errorMessage }}</div> }
+    <form (ngSubmit)="submit()">
+      <label>Email address
+        <input name="email" type="email" [(ngModel)]="email" required autocomplete="email">
+      </label>
+      <label>Password
+        <input name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="current-password">
+      </label>
+      <button class="auth-submit" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Signing in…' : 'Sign in' }} <span>↗</span>
+      </button>
+    </form>
+    <p class="auth-footer">New around here? <a routerLink="/sign-up">Create an account</a></p>
+  </section>
+</main>
