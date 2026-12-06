@@ -5,7 +5,7 @@ export const SESSION_TOKEN_KEY = 'atelier-store-token';
 
 @Injectable({ providedIn: 'root' })
 export class ApiClientService {
-  readonly baseUrl = 'http://localhost:5054/api';
+  readonly baseUrl  = 'https://goodshop-api.onrender.com/api';
 
   authHeaders(): HttpHeaders {
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY);
